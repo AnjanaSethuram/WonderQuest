@@ -1,12 +1,14 @@
 import React from 'react';
 import { useProgress } from '../../context/ProgressContext';
 import type { ActiveAge, TopicId } from '../../types/curriculum';
+import { CodingGames } from './CodingGames';
 import {
   ActionCharadesGame,
   BalloonPopArticlesGame,
   SentenceScrambleGame,
   WordSortingBasketGame,
 } from './EnglishGames';
+import { ImagePuzzleGame } from './ImagePuzzleGame';
 import {
   ArrayBuilderGame,
   ClockSetterGame,
@@ -25,6 +27,7 @@ import {
   SeasonWheelGame,
   StoneAgeQuestGame,
 } from './ScienceGames';
+import { SudokuGame } from './SudokuGame';
 
 interface GameArenaProps {
   age: ActiveAge;
@@ -72,5 +75,11 @@ export const GameArena: React.FC<GameArenaProps> = ({ age, topicId }) => {
       return <PlanetOrbitGame age={age} onWin={handleWin} />;
     case 'early-humans':
       return <StoneAgeQuestGame age={age} onWin={handleWin} />;
+    case 'visual-coding':
+      return <CodingGames age={age} />;
+    case 'kid-sudoku':
+      return <SudokuGame age={age} />;
+    case 'image-puzzles':
+      return <ImagePuzzleGame age={age} />;
   }
 };

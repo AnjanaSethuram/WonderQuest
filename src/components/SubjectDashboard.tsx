@@ -6,11 +6,13 @@ import {
   BookOpen,
   CheckCircle2,
   Gamepad2,
+  Sparkles,
   Star,
 } from 'lucide-react';
-import { useProgress } from '../context/ProgressContext';
+import { MASCOT_CATALOG, useProgress } from '../context/ProgressContext';
 import { ACTIVE_AGE_META, SUBJECT_META } from '../data/curriculumIndex';
 import type { ActiveAge, SubjectId, TopicDefinition } from '../types/curriculum';
+import { MascotAvatar } from './MascotAvatar';
 
 interface SubjectDashboardProps {
   age: ActiveAge;
@@ -18,7 +20,8 @@ interface SubjectDashboardProps {
   onChangeAge: (age: ActiveAge) => void;
   onChangeSubject: (subject: SubjectId) => void;
   onOpenTopic: (topic: TopicDefinition) => void;
-  onOpenCertificate: (subject: SubjectId) => void;
+  onOpenCertificate: (subject?: SubjectId) => void;
+  onOpenCustomizeBuddy: () => void;
   onGoHome: () => void;
 }
 
@@ -29,15 +32,24 @@ export const SubjectDashboard: React.FC<SubjectDashboardProps> = ({
   onChangeSubject,
   onOpenTopic,
   onOpenCertificate,
+  onOpenCustomizeBuddy,
   onGoHome,
 }) => {
-  const { progress, getSubjectStats, playFx } = useProgress();
+  const {
+    progress,
+    availableStars,
+    projectorMode,
+    getSubjectStats,
+    playFx,
+  } = useProgress();
   const [bannerImgError, setBannerImgError] = useState(false);
 
   const subjectMeta = SUBJECT_META[subject];
   const ageMeta = ACTIVE_AGE_META[age];
   const stats = getSubjectStats(age, subject);
   const pct = Math.round((stats.completedCount / stats.totalTopics) * 100);
+  const mascot =
+    MASCOT_CATALOG.find((m) => m.id === progress.selectedMascot) ?? MASCOT_CATALOG[0];
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8 space-y-8">
@@ -77,9 +89,9 @@ export const SubjectDashboard: React.FC<SubjectDashboardProps> = ({
       <div
         role="tablist"
         aria-label="Subject tabs"
-        className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
       >
-        {(['english', 'mathematics', 'science'] as SubjectId[]).map((sid) => {
+        {(['english', 'mathematics', 'science', 'brain-gym'] as SubjectId[]).map((sid) => {
           const meta = SUBJECT_META[sid];
           const sStats = getSubjectStats(age, sid);
           const isActive = subject === sid;
@@ -114,7 +126,7 @@ export const SubjectDashboard: React.FC<SubjectDashboardProps> = ({
       {/* Subject Overview Card */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-8 space-y-4">
+          <div className={!projectorMode ? 'lg:col-span-8 space-y-4' : 'lg:col-span-12 space-y-4'}>
             <div className="text-xs font-bold text-slate-500">
               Age {age} ({ageMeta.gradeLabel}) · {subjectMeta.name} Curriculum
             </div>
@@ -132,7 +144,7 @@ export const SubjectDashboard: React.FC<SubjectDashboardProps> = ({
                   {stats.completedCount} of {stats.totalTopics} Topics Completed ({pct}%)
                 </span>
                 <span>
-                  {stats.starsEarned} / {stats.maxStars} Quiz Stars
+                  {stats.starsEarned} / {stats.maxStars} Stars
                 </span>
               </div>
               <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
@@ -146,39 +158,92 @@ export const SubjectDashboard: React.FC<SubjectDashboardProps> = ({
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                disabled={!stats.isComplete}
-                onClick={() => onOpenCertificate(subject)}
-                className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+                onClick={() => {
+                  playFx('click');
+                  onOpenCertificate(stats.isComplete ? subject : undefined);
+                }}
+                className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   stats.isComplete
-                    ? 'bg-amber-500 text-white hover:bg-amber-600 cursor-pointer'
-                    : 'bg-slate-100 text-slate-500 cursor-not-allowed'
+                    ? 'bg-amber-500 text-white hover:bg-amber-600'
+                    : 'border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
                 }`}
               >
                 <Award className="h-4 w-4" />
-                {stats.isComplete
-                  ? 'Claim Star Achiever Certificate'
-                  : `Complete all ${stats.totalTopics} topics to unlock Certificate`}
+                {stats.isComplete ? 'Print Subject Certificate' : 'Print Certificate'}
               </button>
-            </div>
-          </div>
 
-          <div className="lg:col-span-4">
-            <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-              {!bannerImgError ? (
-                <img
-                  src={subjectMeta.bannerImg}
-                  alt={`${subjectMeta.name} illustrated banner`}
-                  referrerPolicy="no-referrer"
-                  onError={() => setBannerImgError(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center p-4 text-center">
-                  <BookOpen className="h-10 w-10 text-indigo-600" />
-                </div>
+              {!projectorMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playFx('click');
+                    onOpenCustomizeBuddy();
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <MascotAvatar
+                    mascotId={progress.selectedMascot}
+                    equippedAccessories={progress.equippedAccessories}
+                    size="sm"
+                  />
+                  <span>
+                    {mascot.name} · {availableStars}★
+                  </span>
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                  <span>Customize Buddy</span>
+                </button>
               )}
             </div>
           </div>
+
+          {!projectorMode && (
+            <div className="lg:col-span-4">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                {subjectMeta.bannerImg && !bannerImgError ? (
+                  <img
+                    src={subjectMeta.bannerImg}
+                    alt={`${subjectMeta.name} illustrated banner`}
+                    referrerPolicy="no-referrer"
+                    onError={() => setBannerImgError(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : subject === 'brain-gym' ? (
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-violet-100 via-indigo-50 to-amber-50 p-4 text-center">
+                    <svg viewBox="0 0 240 160" className="h-full w-full max-h-40">
+                      <rect x="16" y="18" width="64" height="56" rx="12" fill="#6366f1" />
+                      <rect x="26" y="30" width="44" height="22" rx="6" fill="#ecfeff" />
+                      <circle cx="39" cy="41" r="4" fill="#0f172a" />
+                      <circle cx="57" cy="41" r="4" fill="#0f172a" />
+                      <rect x="96" y="18" width="128" height="24" rx="8" fill="#0ea5e9" />
+                      <text x="160" y="34" textAnchor="middle" className="fill-white text-[11px] font-bold">
+                        Move Forward ⬆️
+                      </text>
+                      <rect x="96" y="50" width="128" height="24" rx="8" fill="#10b981" />
+                      <text x="160" y="66" textAnchor="middle" className="fill-white text-[11px] font-bold">
+                        Repeat 4x 🔁
+                      </text>
+                      <rect x="24" y="92" width="52" height="52" rx="8" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.5" />
+                      <text x="50" y="124" textAnchor="middle" className="fill-indigo-700 text-[18px] font-extrabold">
+                        1 · 4
+                      </text>
+                      <rect x="92" y="92" width="52" height="52" rx="8" fill="#fef3c7" stroke="#d97706" strokeWidth="2.5" />
+                      <text x="118" y="125" textAnchor="middle" className="text-[22px]">
+                        🧩
+                      </text>
+                      <rect x="160" y="92" width="52" height="52" rx="8" fill="#ede9fe" stroke="#7c3aed" strokeWidth="2.5" />
+                      <text x="186" y="125" textAnchor="middle" className="text-[22px]">
+                        🚀
+                      </text>
+                    </svg>
+                  </div>
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center p-4 text-center">
+                    <BookOpen className="h-10 w-10 text-indigo-600" />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -188,8 +253,12 @@ export const SubjectDashboard: React.FC<SubjectDashboardProps> = ({
           {subjectMeta.topics.map((topic) => {
             const key = `${age}:${topic.id}`;
             const lessonDone = Boolean(progress.completedLessons[key]);
-            const stars = progress.quizStars[key] ?? 0;
+            const quizStars = progress.quizStars[key] ?? 0;
             const gamesWon = progress.gamesWon[key] ?? 0;
+            const stars =
+              subject === 'brain-gym'
+                ? Math.min(3, Math.max(quizStars, gamesWon))
+                : quizStars;
             const variant = topic.variants[age];
 
             return (

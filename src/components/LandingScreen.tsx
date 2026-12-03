@@ -1,20 +1,39 @@
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, Clock, Compass, Lock, Star, X } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Clock, Compass, Lock, Puzzle, Sparkles, Star, X } from 'lucide-react';
 import { ILLUSTRATIONS } from '../assets/illustrations';
-import { useProgress } from '../context/ProgressContext';
-import { ACTIVE_AGE_META, COMING_SOON_AGES } from '../data/curriculumIndex';
+import { MASCOT_CATALOG, useProgress } from '../context/ProgressContext';
+import { ACTIVE_AGE_META, ALL_TOPICS, COMING_SOON_AGES } from '../data/curriculumIndex';
 import type { ActiveAge, ComingSoonAgeInfo } from '../types/curriculum';
+import { MascotAvatar } from './MascotAvatar';
 
 interface LandingScreenProps {
   onSelectAge: (age: ActiveAge) => void;
+  onOpenBrainGym: (age: ActiveAge) => void;
+  onOpenCustomizeBuddy: () => void;
+  onOpenCertificate: () => void;
 }
 
-export const LandingScreen: React.FC<LandingScreenProps> = ({ onSelectAge }) => {
-  const { progress, totalStars, totalCompletedLessons, unlockedBadgeIds, playFx } = useProgress();
+export const LandingScreen: React.FC<LandingScreenProps> = ({
+  onSelectAge,
+  onOpenBrainGym,
+  onOpenCustomizeBuddy,
+  onOpenCertificate,
+}) => {
+  const {
+    progress,
+    totalStars,
+    availableStars,
+    totalCompletedLessons,
+    unlockedBadgeIds,
+    projectorMode,
+    playFx,
+  } = useProgress();
   const [previewInfo, setPreviewInfo] = useState<ComingSoonAgeInfo | null>(null);
   const [imgError, setImgError] = useState(false);
 
   const activeAges: ActiveAge[] = [6, 7, 8];
+  const mascot =
+    MASCOT_CATALOG.find((m) => m.id === progress.selectedMascot) ?? MASCOT_CATALOG[0];
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-12">
@@ -22,17 +41,19 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({ onSelectAge }) => 
       <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7 space-y-5">
-            <div className="text-xs font-bold text-indigo-700">
-              English · Mathematics · Science · Ages 6 to 12
-            </div>
+            {!projectorMode && (
+              <div className="text-xs font-bold text-indigo-700">
+                English · Mathematics · Science · Brain Gym &amp; Coding · Ages 6 to 12
+              </div>
+            )}
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 text-balance leading-[1.12]">
               Playful lessons and interactive games built for curious minds
             </h1>
             <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600">
-              Welcome back, <strong className="text-slate-900">{progress.studentName}</strong>! Pick your age group below to explore bite-sized visual lessons, practice quizzes with stars, and 18 playable mini-games.
+              Welcome back, <strong className="text-slate-900">{progress.studentName}</strong>! Pick your age group below to explore bite-sized visual lessons, practice quizzes with stars, and {ALL_TOPICS.length} interactive mini-games, coding labs, and puzzles.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -45,37 +66,96 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({ onSelectAge }) => 
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <div className="flex items-center gap-4 text-sm font-semibold text-slate-600 tabular-nums">
+              <button
+                type="button"
+                onClick={() => {
+                  playFx('click');
+                  onOpenBrainGym(progress.selectedAge);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-5 py-3.5 text-sm font-bold text-violet-900 hover:bg-violet-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Puzzle className="h-4 w-4 text-violet-700" />
+                Brain Gym & Coding 🧩
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playFx('click');
+                  onOpenCertificate();
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm font-bold text-amber-900 hover:bg-amber-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Award className="h-4 w-4 text-amber-600" />
+                Print Certificate
+              </button>
+            </div>
+
+            {!projectorMode && (
+              <div className="flex flex-wrap items-center gap-4 text-sm font-semibold text-slate-600 tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
-                  {totalStars} Stars
+                  {totalStars} Stars Earned
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{totalCompletedLessons} Lessons</span>
                 <span aria-hidden="true">·</span>
                 <span>{unlockedBadgeIds.length} Badges</span>
               </div>
-            </div>
+            )}
           </div>
 
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="animate-float relative w-full max-w-[340px] aspect-square rounded-3xl border border-amber-200 bg-amber-50/60 p-3 shadow-sm overflow-hidden">
-              {!imgError ? (
-                <img
-                  src={ILLUSTRATIONS.mascotOwl}
-                  alt="Professor Hoot the friendly explorer owl holding an illustrated storybook and brass compass"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                  className="h-full w-full rounded-2xl object-cover"
+          <div className="lg:col-span-5 flex flex-col items-center gap-4">
+            {!projectorMode && (
+              <div className="animate-float relative w-full max-w-[300px] aspect-square rounded-3xl border border-amber-200 bg-amber-50/60 p-3 shadow-sm overflow-hidden">
+                {!imgError ? (
+                  <img
+                    src={ILLUSTRATIONS.mascotOwl}
+                    alt="Professor Hoot the friendly explorer owl holding an illustrated storybook and brass compass"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="h-full w-full rounded-2xl object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-sky-100 p-6 text-center">
+                    <Compass className="h-14 w-14 text-indigo-600" />
+                    <span className="mt-3 text-lg font-extrabold text-slate-900">
+                      Explorer Owl Mascot
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Interactive Mascot Buddy Widget */}
+            <div className="w-full max-w-[340px] rounded-2xl border border-indigo-200 bg-indigo-50/60 p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <MascotAvatar
+                  mascotId={progress.selectedMascot}
+                  equippedAccessories={progress.equippedAccessories}
+                  size="md"
                 />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-sky-100 p-6 text-center">
-                  <Compass className="h-14 w-14 text-indigo-600" />
-                  <span className="mt-3 text-lg font-extrabold text-slate-900">
-                    Explorer Owl Mascot
-                  </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-indigo-700">Your Companion</div>
+                  <div className="text-sm font-extrabold text-slate-900 truncate">
+                    {mascot.name}
+                  </div>
+                  <div className="text-[11px] font-semibold text-slate-600 tabular-nums">
+                    {availableStars} ★ ready to spend
+                  </div>
                 </div>
-              )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  playFx('click');
+                  onOpenCustomizeBuddy();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-indigo-200 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-600 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Customize Buddy
+              </button>
             </div>
           </div>
         </div>
@@ -131,9 +211,9 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({ onSelectAge }) => 
                 </div>
 
                 <div className="mt-5 flex items-center justify-between border-t border-slate-900/10 pt-3 text-xs font-bold text-slate-700 tabular-nums">
-                  <span>18 Topics Ready</span>
+                  <span>{ALL_TOPICS.length} Topics Ready</span>
                   <span>
-                    {ageLessonCount}/18 Done · {ageStars} Stars
+                    {ageLessonCount}/{ALL_TOPICS.length} Done · {ageStars} Stars
                   </span>
                 </div>
               </button>

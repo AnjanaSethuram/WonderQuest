@@ -170,8 +170,8 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ onClose, onOpenCertifi
           <div className="text-xs font-extrabold text-slate-700 mb-3">
             Star Achiever Certificates (Age {progress.selectedAge})
           </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            {(['english', 'mathematics', 'science'] as SubjectId[]).map((sid) => {
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {(['english', 'mathematics', 'science', 'brain-gym'] as SubjectId[]).map((sid) => {
               const sStats = getSubjectStats(progress.selectedAge, sid);
               const meta = SUBJECT_META[sid];
               return (

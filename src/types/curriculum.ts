@@ -2,7 +2,7 @@ export type ActiveAge = 6 | 7 | 8;
 export type ComingSoonAge = 9 | 10 | 11 | 12;
 export type AnyAge = ActiveAge | ComingSoonAge;
 
-export type SubjectId = 'english' | 'mathematics' | 'science';
+export type SubjectId = 'english' | 'mathematics' | 'science' | 'brain-gym';
 
 export type TopicId =
   | 'parts-of-speech'
@@ -22,7 +22,10 @@ export type TopicId =
   | 'clothes'
   | 'neighbourhood'
   | 'solar-system'
-  | 'early-humans';
+  | 'early-humans'
+  | 'visual-coding'
+  | 'kid-sudoku'
+  | 'image-puzzles';
 
 export interface LessonCard {
   heading: string;
@@ -46,7 +49,10 @@ export interface LessonCard {
     | 'clothes-fabrics'
     | 'neighbourhood-map'
     | 'solar-orbit'
-    | 'early-humans-timeline';
+    | 'early-humans-timeline'
+    | 'coding-blocks'
+    | 'sudoku-logic'
+    | 'puzzle-grid';
 }
 
 export interface QuizQuestion {
@@ -94,11 +100,35 @@ export interface BadgeDefinition {
   accentClass: string;
 }
 
+export type MascotId = 'astro-owl' | 'robo-pup' | 'rocket-dino' | 'space-fox';
+
+export type AccessoryId =
+  | 'star-badge'
+  | 'cool-shades'
+  | 'wizard-hat'
+  | 'space-helmet'
+  | 'gold-cape'
+  | 'royal-crown';
+
+export interface MascotAccessory {
+  id: AccessoryId;
+  name: string;
+  description: string;
+  starCost: number;
+  slot: 'head' | 'eyes' | 'body' | 'badge';
+}
+
 export interface ProgressState {
   studentName: string;
   selectedAge: ActiveAge;
   completedLessons: Record<string, boolean>; // key: `${age}:${topicId}`
   quizStars: Record<string, number>; // key: `${age}:${topicId}` -> 0..3
   gamesWon: Record<string, number>; // key: `${age}:${topicId}` -> win count
+  brainGymStars: number;
+  brainGymSolved: Record<string, boolean>;
   soundEnabled: boolean;
+  selectedMascot: MascotId;
+  unlockedAccessories: AccessoryId[];
+  equippedAccessories: AccessoryId[];
+  spentStars: number;
 }

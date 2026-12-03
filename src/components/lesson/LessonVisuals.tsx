@@ -377,5 +377,55 @@ export const LessonVisuals: React.FC<LessonVisualsProps> = ({ visualType }) => {
           ))}
         </div>
       );
+
+    case 'coding-blocks':
+      return (
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-violet-200 bg-violet-50/70 p-4 text-xs font-extrabold">
+          <span className="rounded-lg border border-sky-300 bg-white px-3 py-2 text-sky-900">
+            1. Move Forward ⬆️
+          </span>
+          <span className="text-slate-400">→</span>
+          <span className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-amber-900">
+            2. Turn Right ↪️
+          </span>
+          <span className="text-slate-400">→</span>
+          <span className="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-emerald-900">
+            3. Repeat 3x 🔁
+          </span>
+        </div>
+      );
+
+    case 'sudoku-logic':
+      return (
+        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="grid grid-cols-4 gap-px border-2 border-slate-900 bg-slate-900 w-32 h-32 rounded-lg overflow-hidden text-xs font-extrabold">
+            {[1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1].map((n, i) => (
+              <div
+                key={i}
+                className="bg-white flex items-center justify-center text-slate-900"
+              >
+                {n}
+              </div>
+            ))}
+          </div>
+          <div className="text-xs sm:text-sm font-semibold text-slate-700 max-w-xs">
+            Every row, column, and bold box contains each number or icon exactly once!
+          </div>
+        </div>
+      );
+
+    case 'puzzle-grid':
+      return (
+        <div className="mt-4 grid grid-cols-3 gap-1 w-36 h-36 rounded-xl border-2 border-indigo-300 bg-indigo-100 p-1">
+          {Array.from({ length: 9 }, (_, i) => (
+            <div
+              key={i}
+              className="rounded-md bg-white flex items-center justify-center text-xs font-extrabold text-indigo-800"
+            >
+              Tile {i + 1}
+            </div>
+          ))}
+        </div>
+      );
   }
 };

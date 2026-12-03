@@ -52,20 +52,97 @@
   }
 }
 
+/* Classroom Projector / Smartboard Mode (~35% larger typography & high contrast) */
+.projector-mode {
+  background-color: #ffffff;
+  color: #020617;
+}
+
+.projector-mode .projector-scale h1 {
+  font-size: clamp(2.35rem, 4vw, 3.5rem);
+  line-height: 1.15;
+}
+
+.projector-mode .projector-scale h2 {
+  font-size: clamp(1.75rem, 2.8vw, 2.4rem);
+  line-height: 1.2;
+}
+
+.projector-mode .projector-scale h3 {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+}
+
+.projector-mode .projector-scale p,
+.projector-mode .projector-scale li {
+  font-size: 1.35rem;
+  line-height: 1.6;
+  color: #020617;
+}
+
+.projector-mode .projector-scale button:not(.no-projector-zoom) {
+  font-size: 1.15rem;
+}
+
+/* Handwriting primary lines (solid top, dashed midline, solid baseline) */
+.handwriting-line {
+  position: relative;
+  height: 2.35rem;
+  border-top: 1.5px solid #334155;
+  border-bottom: 1.5px solid #0f172a;
+}
+
+.handwriting-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1.5px dashed #64748b;
+}
+
+/* Print Styles for Certificate & Ink-Friendly Worksheet */
 @media print {
-  body * {
-    visibility: hidden;
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
   }
-  #printable-certificate,
-  #printable-certificate * {
-    visibility: visible;
+
+  .no-print {
+    display: none !important;
   }
-  #printable-certificate {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: 100%;
-    max-width: 900px;
+
+  #printable-certificate-backdrop,
+  #printable-worksheet-backdrop {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  #printable-certificate-dialog,
+  #printable-worksheet-dialog {
     box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+  }
+
+  #printable-certificate {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+
+  #printable-worksheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 }

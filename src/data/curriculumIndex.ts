@@ -1,5 +1,6 @@
 import { ILLUSTRATIONS } from '../assets/illustrations';
 import type { ActiveAge, ComingSoonAgeInfo, SubjectId, TopicDefinition, TopicId } from '../types/curriculum';
+import { BRAIN_GYM_TOPICS } from './brainGymCurriculum';
 import { ENGLISH_TOPICS } from './englishCurriculum';
 import { MATH_TOPICS } from './mathCurriculum';
 import { SCIENCE_TOPICS } from './scienceCurriculum';
@@ -8,6 +9,7 @@ export const ALL_TOPICS: TopicDefinition[] = [
   ...ENGLISH_TOPICS,
   ...MATH_TOPICS,
   ...SCIENCE_TOPICS,
+  ...BRAIN_GYM_TOPICS,
 ];
 
 export const SUBJECT_META: Record<
@@ -56,6 +58,17 @@ export const SUBJECT_META: Record<
     accentBorder: 'border-emerald-200',
     activeTabClass: 'bg-emerald-600 text-white shadow-sm',
     topics: SCIENCE_TOPICS,
+  },
+  'brain-gym': {
+    id: 'brain-gym',
+    name: 'Brain Gym & Coding 🧩',
+    tagline: 'Visual block coding, kid-friendly Sudoku logic, and illustrated image puzzles.',
+    bannerImg: '',
+    accentBg: 'bg-violet-50',
+    accentText: 'text-violet-800',
+    accentBorder: 'border-violet-200',
+    activeTabClass: 'bg-violet-600 text-white shadow-sm',
+    topics: BRAIN_GYM_TOPICS,
   },
 };
 
